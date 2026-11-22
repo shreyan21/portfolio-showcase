@@ -20,11 +20,13 @@ import portfolio from './data/portfolio.json';
 
 const { profile, experience, certifications, skills, education } = portfolio;
 const repository = `${profile.github}/CI-CD-project`;
+const successfulRun = `${repository}/actions/runs/42828479298`;
+const workflow = `${repository}/blob/master/.github/workflows/ci.yml`;
 const stages = [
   {
     title: 'Code', label: 'GitHub', icon: GitBranch,
     command: 'git push origin master',
-    description: 'A commit to master starts the delivery workflow. Every change has a history.',
+    description: 'A push to master starts the AWS delivery workflow.',
   },
   {
     title: 'Test & build', label: 'GitHub Actions', icon: Terminal,
@@ -32,14 +34,14 @@ const stages = [
     description: 'The workflow tests the backend health endpoint, then builds the frontend and backend images.',
   },
   {
-    title: 'Package', label: 'Amazon ECR', icon: Box,
+    title: 'Publish', label: 'Amazon ECR', icon: Box,
     command: 'docker push → Amazon ECR',
     description: 'Tagged application images are published to Amazon ECR, ready for the deployment step.',
   },
   {
-    title: 'Deploy', label: 'Amazon EC2', icon: Cloud,
-    command: 'SSM → EC2 → Docker Compose',
-    description: 'Systems Manager tells EC2 to pull the images, update the containers and run database migrations.',
+    title: 'Deploy & verify', label: 'AWS Systems Manager', icon: Cloud,
+    command: 'aws ssm wait command-executed',
+    description: 'EC2 updates the containers and runs migrations. GitHub Actions waits for the SSM command and reads its status, response code and output.',
   },
 ];
 const skillGroups = [
@@ -63,11 +65,10 @@ function DeliveryMap() {
   return (
     <div className="delivery-map">
       <div className="map-heading">
-        <span className="map-project"><GitBranch size={15} /> CI-CD-project</span>
-        <span className="map-caption">DELIVERY MAP</span>
+        <span className="map-project"><GitBranch size={15} /> AWS CI/CD lab</span>
       </div>
       <div className="map-intro">
-        <p>One commit.<br /><span>Four connected steps.</span></p>
+        <p>From commit to EC2</p>
         <span className="map-mark" aria-hidden="true"><Layers3 size={32} strokeWidth={1.2} /></span>
       </div>
       <div className="pipeline" role="group" aria-label="Explore the project delivery workflow">
@@ -79,7 +80,6 @@ function DeliveryMap() {
             aria-pressed={selected === index}
             onClick={() => setSelected(index)}
           >
-            <span className="step-number">0{index + 1}</span>
             <span className="step-icon"><Icon size={25} strokeWidth={1.6} /></span>
             <span className="step-title">{title}</span>
             <span className="step-label">{label}</span>
@@ -143,7 +143,7 @@ function App() {
           <a className="brand" href="#top" aria-label="Utkarsh, back to top">utkarsh<span>.</span><small>CLOUD & DEVOPS</small></a>
           <button type="button" className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <X size={23} /> : <Menu size={23} />}</button>
           <nav id="primary-navigation" className={`nav-links ${menuOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
-            <a href="#work" onClick={() => setMenuOpen(false)}>The work</a>
+            <a href="#work" onClick={() => setMenuOpen(false)}>Project</a>
             <a href="#experience" onClick={() => setMenuOpen(false)}>Experience</a>
             <a href="#toolkit" onClick={() => setMenuOpen(false)}>Toolkit</a>
             <a href="#contact" className="nav-contact" onClick={() => setMenuOpen(false)}>Let’s talk <ArrowUpRight size={16} /></a>
@@ -155,54 +155,61 @@ function App() {
         <section id="top" className="hero">
           <div className="hero-grid wrap">
             <div className="hero-copy">
-              <p className="eyebrow"><span className="eyebrow-line" /> HELLO, I’M UTKARSH SINGH RAJAWAT</p>
-              <p className="hero-role">Application Support Engineer <span>→ Cloud & DevOps</span></p>
-              <h1>A support mindset.<br /><span>A cloud direction.</span></h1>
-              <p className="hero-description">I troubleshoot the systems people depend on.<br className="desktop-break" /> Now I’m building the cloud skills to make them better.</p>
-              <p className="hero-detail">Production support at RSAC. Former Cognizant trainee.<br />Linux, APIs, PostgreSQL — now AWS, Docker and CI/CD.</p>
+              <p className="eyebrow"><span className="eyebrow-line" /> {profile.name}</p>
+              <h1>Production support.<br /><span>Cloud & DevOps.</span></h1>
+              <p className="hero-description">I troubleshoot Linux services, REST APIs and PostgreSQL workflows at RSAC. In my AWS lab, I built a GitHub Actions pipeline that publishes Docker images and checks the result of deployments to EC2.</p>
+              <p className="hero-detail">You’re viewing the GitHub Pages showcase. The full-stack AWS lab is documented below.</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#work">Explore my work <ArrowDown size={17} /></a>
-                <a className="button button-quiet" href={profile.github} target="_blank" rel="noopener noreferrer"><Github size={18} /> GitHub <ArrowUpRight size={15} /></a>
+                <a className="button button-primary" href="#work">View CI/CD project</a>
+                <a className="button button-quiet" href={successfulRun} target="_blank" rel="noopener noreferrer"><Github size={18} /> View successful run</a>
               </div>
               <div className="hero-location"><MapPin size={14} /><span>{profile.location}</span><span className="meta-divider" /><span>Open to relocation</span></div>
             </div>
             <DeliveryMap />
           </div>
-          <div className="hero-bottom wrap"><span>SUPPORT EXPERIENCE. ENGINEERING CURIOSITY.</span><a href="#experience">A little about my journey <ArrowDown size={14} /></a></div>
         </section>
 
         <div className="stack-band" aria-label="Core technologies"><div className="wrap stack-inner"><span className="stack-label">THE EVERYDAY TOOLKIT</span><span><Terminal size={19} /> Linux</span><span><Cloud size={20} /> AWS</span><span><Box size={19} /> Docker</span><span><GitBranch size={19} /> GitHub Actions</span><span><Database size={19} /> PostgreSQL</span></div></div>
 
         <section id="work" className="section wrap work-section">
-          <div className="section-heading"><div><p className="eyebrow">SELECTED WORK</p><h2>Learning is good.<br />Shipping is better.</h2></div><p>A hands-on project connecting the application,<br className="desktop-break" /> the infrastructure and the delivery process.</p></div>
+          <div className="section-heading"><h2>AWS CI/CD project</h2></div>
           <article className="featured-project">
             <div className="project-preview" aria-label="Portfolio project architecture">
-              <div className="preview-top"><span><span className="small-square" /> PROJECT / PORTFOLIO DELIVERY</span><GitBranch size={17} /></div>
+              <div className="preview-top"><span><span className="small-square" /> APPLICATION ARCHITECTURE ON EC2</span></div>
               <div className="architecture">
                 <div className="architecture-layer"><span className="architecture-icon"><Code2 size={27} strokeWidth={1.5} /></span><div><strong>React + Nginx</strong><span>The interface</span></div><span className="layer-index">WEB</span></div>
-                <div className="architecture-link"><span /> HTTP / REST <ArrowDown size={13} /></div>
+                <div className="architecture-link"><span /> /api/ via Nginx <ArrowDown size={13} /></div>
                 <div className="architecture-layer"><span className="architecture-icon"><Layers3 size={27} strokeWidth={1.5} /></span><div><strong>Node.js + Express</strong><span>The application</span></div><span className="layer-index">API</span></div>
-                <div className="architecture-link"><span /> SQL QUERIES <ArrowDown size={13} /></div>
+                <div className="architecture-link"><span /> SQL via db:5432 <ArrowDown size={13} /></div>
                 <div className="architecture-layer"><span className="architecture-icon"><Database size={27} strokeWidth={1.5} /></span><div><strong>PostgreSQL</strong><span>The data</span></div><span className="layer-index">DB</span></div>
               </div>
-              <div className="preview-bottom"><Box size={15} /> Containerized with Docker <span>→</span> Delivered to AWS</div>
+              <div className="preview-bottom"><Box size={15} /> Docker Compose with a persistent PostgreSQL volume</div>
             </div>
             <div className="project-copy">
-              <span className="project-type">FLAGSHIP PROJECT <span /> CLOUD & DELIVERY</span>
-              <h3>From a portfolio<br />to a delivery pipeline.</h3>
-              <p>A React, Express and PostgreSQL application, packaged with Docker and delivered to AWS through GitHub Actions. The code is only part of the work; understanding how it reaches a server is the other.</p>
-              <ul className="project-points"><li><Check size={16} /> Backend health endpoint tests before image builds</li><li><Check size={16} /> GitHub OIDC authentication and ECR image publishing</li><li><Check size={16} /> EC2 deployment through SSM, with command results</li></ul>
+              <h3>Full-stack portfolio delivery</h3>
+              <p>I containerized my React, Express and PostgreSQL portfolio and automated its delivery to EC2. When Express couldn’t reach PostgreSQL, I changed the host in the connection URL from <code>localhost</code> to the Compose service name <code>db</code>.</p>
+              <ul className="project-points"><li><Check size={16} /> Three backend health endpoint unit tests before builds</li><li><Check size={16} /> GitHub OIDC authentication and two application images published to Amazon ECR</li><li><Check size={16} /> SSM deployment command with status, response code and logs</li></ul>
               <div className="project-tags">{projectTags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <a className="text-link" href={repository} target="_blank" rel="noopener noreferrer">Explore the source <ArrowUpRight size={18} /></a>
-              <p className="project-note">Diagram shows the original full-stack project. This showcase runs independently.</p>
+              <div className="project-links">
+                <a className="text-link" href={repository} target="_blank" rel="noopener noreferrer">View source</a>
+                <a className="text-link" href={workflow} target="_blank" rel="noopener noreferrer">Read workflow</a>
+              </div>
             </div>
           </article>
-          <div className="work-footnote"><ShieldCheck size={18} /><span>Built to understand the whole path: write, test, package, deploy, verify.</span><a href={`${repository}/actions`} target="_blank" rel="noopener noreferrer">See the workflow <ArrowUpRight size={15} /></a></div>
+          <aside className="project-evidence" aria-labelledby="evidence-title">
+            <ShieldCheck size={23} aria-hidden="true" />
+            <div>
+              <h3 id="evidence-title">Verified deployment run · <time dateTime="2026-11-10">10 Nov 2026</time></h3>
+              <p>All three unit tests passed. Both images reached ECR and the SSM command returned <code>Success</code> with response code <code>0</code>.</p>
+              <p>Post-deployment HTTP checks are manual. The EC2 demo is offline and this GitHub Pages site runs independently.</p>
+            </div>
+            <a className="text-link" href={successfulRun} target="_blank" rel="noopener noreferrer">Inspect the run</a>
+          </aside>
         </section>
 
         <section id="experience" className="experience-section">
           <div className="wrap experience-layout">
-            <div className="experience-intro"><p className="eyebrow">THE JOURNEY</p><h2>Where I learned<br />to ask “why?”</h2><p>Production support teaches you to follow the evidence. A log, a request, a query — each one helps explain what’s happening underneath.</p><div className="experience-note"><span className="note-symbol">↳</span><span>My approach<br /><strong>Reproduce. Investigate.<br />Fix. Verify.</strong></span></div></div>
+            <div className="experience-intro"><h2>Experience</h2><p>I use logs, SQL and Linux service checks to reproduce incidents, isolate failures and verify recovery.</p></div>
             <div className="timeline">
               {experience.map((item, index) => (
                 <article className={`experience-item ${index === 0 ? 'current-role' : ''}`} key={`${item.company}-${item.role}`}>
@@ -217,18 +224,18 @@ function App() {
         </section>
 
         <section id="toolkit" className="section wrap toolkit-section">
-          <div className="section-heading"><div><p className="eyebrow">THE TOOLKIT</p><h2>Tools with a purpose.</h2></div><p>What I work with, what I’m learning,<br className="desktop-break" /> and where it fits.</p></div>
+          <div className="section-heading"><h2>Technical toolkit</h2></div>
           <div className="skill-filters" role="group" aria-label="Filter skills by area">{['All', ...skillGroups.map((group) => group.title)].map((filter) => <button key={filter} type="button" aria-pressed={skillFilter === filter} onClick={() => setSkillFilter(filter)}>{filter}</button>)}</div>
           <div className={`skills-layout ${shownGroups.length === 1 ? 'single-group' : ''}`} aria-live="polite">{shownGroups.map((group) => <SkillGroup key={group.title} group={group} />)}</div>
         </section>
 
         <section className="learning-section wrap" aria-labelledby="learning-title">
-          <div className="learning-intro"><p className="eyebrow">STILL LEARNING</p><h2 id="learning-title">Curiosity is<br />part of the job.</h2><p>Courses, credentials and the next chapter.</p><div className="education"><h3>Education</h3>{education.map((item) => <div className="education-item" key={item.degree}><strong>{item.degree}</strong><span>{item.school}</span><small>{item.period}</small></div>)}</div></div>
+          <div className="learning-intro"><h2 id="learning-title">Education & credentials</h2><div className="education">{education.map((item) => <div className="education-item" key={item.degree}><strong>{item.degree}</strong><span>{item.school}</span><small>{item.period}</small></div>)}</div></div>
           <ul className="credentials">{certifications.map((item) => { const inProgress = item.status === 'In progress'; return <li key={item.title}><span className={`credential-icon ${inProgress ? 'in-progress' : ''}`}>{inProgress ? <Cloud size={19} /> : <ShieldCheck size={19} />}</span><div className="credential-info">{item.url ? <a className="credential-title" href={item.url} target="_blank" rel="noopener noreferrer">{item.title}<ArrowUpRight size={13} /></a> : <span className="credential-title">{item.title}</span>}<small>{item.issuer}{item.issued ? ` · ${item.issued}` : ''}</small></div><span className={`credential-state ${inProgress ? 'learning' : ''}`}>{inProgress ? 'IN PROGRESS' : 'COMPLETED'}</span></li>; })}</ul>
         </section>
 
         <section id="contact" className="contact-section">
-          <div className="wrap contact-layout"><div><p className="eyebrow">LET’S CONNECT</p><h2>The next chapter<br />starts with a hello<span>.</span></h2><p>I’m interested in cloud support and early-career DevOps opportunities.<br className="desktop-break" /> If that sounds like your team, I’d love to talk.</p><a className="button contact-button" href={`mailto:${profile.email}`}>Say hello <ArrowUpRight size={19} /></a></div><div className="contact-details"><span className="contact-label">FIND ME HERE</span><a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={19} /><span>LinkedIn<small>Experience & connections</small></span><ArrowUpRight size={18} /></a><a href={profile.github} target="_blank" rel="noopener noreferrer"><Github size={19} /><span>GitHub<small>Code & the work behind it</small></span><ArrowUpRight size={18} /></a><div className="email-row"><Mail size={19} /><a href={`mailto:${profile.email}`}>{profile.email}</a><button type="button" onClick={copyEmail} aria-label={emailCopied ? 'Email address copied' : 'Copy email address'}>{emailCopied ? <Check size={16} /> : <Copy size={16} />}</button></div><p className="copy-message" role="status">{copyMessage}</p></div></div>
+          <div className="wrap contact-layout"><div><h2>Contact</h2><p>I’m open to junior Cloud Operations, DevOps and technical application support roles.</p><a className="button contact-button" href={`mailto:${profile.email}`}>Email me</a></div><div className="contact-details"><a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={19} /><span>LinkedIn</span><ArrowUpRight size={18} /></a><a href={profile.github} target="_blank" rel="noopener noreferrer"><Github size={19} /><span>GitHub</span><ArrowUpRight size={18} /></a><div className="email-row"><Mail size={19} /><a href={`mailto:${profile.email}`}>{profile.email}</a><button type="button" onClick={copyEmail} aria-label={emailCopied ? 'Email address copied' : 'Copy email address'}>{emailCopied ? <Check size={16} /> : <Copy size={16} />}</button></div><p className="copy-message" role="status">{copyMessage}</p></div></div>
           <footer className="wrap footer"><a className="footer-brand" href="#top">utkarsh<span>.</span></a><p>© {new Date().getFullYear()} {profile.name}</p><a href="#top">Back to top <ArrowUpRight size={14} /></a></footer>
         </section>
       </main>

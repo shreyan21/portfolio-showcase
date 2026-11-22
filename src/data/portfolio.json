@@ -12,12 +12,17 @@
     {
       "category": "Cloud",
       "name": "AWS EC2",
-      "level": "Working knowledge"
+      "level": "Portfolio project"
     },
     {
       "category": "Cloud",
-      "name": "IAM",
-      "level": "Working knowledge"
+      "name": "IAM / GitHub OIDC",
+      "level": "Portfolio project"
+    },
+    {
+      "category": "Cloud",
+      "name": "Amazon ECR / AWS SSM",
+      "level": "Portfolio project"
     },
     {
       "category": "Cloud",
@@ -32,12 +37,17 @@
     {
       "category": "Systems",
       "name": "Linux / Unix",
-      "level": "Developing"
+      "level": "Production support"
     },
     {
       "category": "Containers",
-      "name": "Docker",
-      "level": "Hands-on"
+      "name": "Docker / Compose",
+      "level": "Portfolio project"
+    },
+    {
+      "category": "Version Control",
+      "name": "GitHub Actions / CI/CD",
+      "level": "Portfolio project"
     },
     {
       "category": "Version Control",
@@ -128,7 +138,7 @@
     {
       "degree": "Master of Business Administration",
       "school": "NMIMS CDOE",
-      "period": "2026"
+      "period": "2026 – Present · In progress"
     },
     {
       "degree": "BTech · Computer Science & Engineering",
