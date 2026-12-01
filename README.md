@@ -1,6 +1,12 @@
 # Utkarsh — standalone portfolio
 
-A static, recruiter-facing version of my portfolio. React and Vite generate a production website for GitHub Pages. The site needs no running containers, API, database, `.env` files or AWS services.
+A recruiter-facing portfolio built with React and Vite and hosted on GitHub Pages. It covers my production support experience and the AWS CI/CD project.
+
+- [Open the live portfolio](https://shreyan21.github.io/portfolio-showcase/)
+- [Browse the full-stack project and deployment notes](https://github.com/shreyan21/CI-CD-project)
+- [Inspect the recorded successful AWS deployment](https://github.com/shreyan21/CI-CD-project/actions/runs/42828479298)
+
+The public site runs independently on GitHub Pages. The EC2 demo is offline, and the recorded run shows the earlier deployment.
 
 ## Preview locally
 
@@ -20,17 +26,9 @@ npm run preview
 
 `dist/` contains the deployable website. Serve it through HTTP, rather than opening `index.html` as a local file. Navigation uses page anchors, so GitHub Pages needs no route rewrites or custom 404 page. Relative asset URLs support both a user site and a repository subdirectory.
 
-## Publish as a separate GitHub repository
+## GitHub Pages deployment
 
-1. Use the separate `shreyan21/portfolio-showcase` repository for this site. Do not use the existing CI-CD-project repository.
-2. Put this folder's contents in the new repository with a `main` branch. Include the hidden `.github` folder and `package-lock.json`; do not upload `node_modules`, `dist` or `output`.
-3. In that new repository only, open **Settings → Pages → Source → GitHub Actions**.
-4. Push to `main` or run **Publish portfolio to GitHub Pages** from Actions. The workflow builds and deploys the static `dist` artifact.
-5. Use the website URL shown in the deployment result: `https://shreyan21.github.io/portfolio-showcase/` for this repository.
-
-No repository, GitHub setting or AWS service is changed by downloading or previewing these files. The included workflow acts only after you publish it in the new repository.
-
-Official setup references: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) and [Vite deployment](https://vite.dev/guide/static-deploy.html#github-pages).
+The **Publish portfolio to GitHub Pages** workflow builds `dist/` and deploys it on pushes to `main`. To redeploy manually, run the workflow from the Actions tab. The repository uses **Settings → Pages → Source → GitHub Actions**.
 
 ## Update the content
 
